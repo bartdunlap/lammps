@@ -471,6 +471,8 @@
 /compute_adf.cpp
 /compute_adf.h
 /compute_contact_atom.cpp
+/compute_rdf_velocity.cpp
+/compute_rdf_velocity.h
 /compute_contact_atom.h
 /compute_hexorder_atom.cpp
 /compute_hexorder_atom.h
