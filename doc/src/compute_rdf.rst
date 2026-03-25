@@ -217,7 +217,7 @@ Related commands
 """"""""""""""""
 
 :doc:`fix ave/time <fix_ave_time>`, :doc:`compute_modify <compute_modify>`,
-:doc:`compute adf <compute_adf>`
+:doc:`compute adf <compute_adf>`, :doc:`compute rdf/velocity <compute_rdf_velocity>`
 
 Default
 """""""
