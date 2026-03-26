@@ -140,7 +140,7 @@ Lowercase directories
 +-------------+------------------------------------------------------------------+
 | qeq         | use of the QEQ package for charge equilibration                  |
 +-------------+------------------------------------------------------------------+
-| rdf-adf     | computing radial and angle distribution functions for water      |
+| rdf-adf     | radial, angle, and velocity-dependent distribution functions    |
 +-------------+------------------------------------------------------------------+
 | reaxff      | RDX and TATB models and more using ReaxFF                        |
 +-------------+------------------------------------------------------------------+

@@ -1,0 +1,68 @@
+# Example: velocity-dependent RDF for a proton plasma
+# One-component plasma (OCP) with electron-screened Coulomb interactions
+# Demonstrates compute rdf/velocity with pair_style coul/debye
+#
+# Physics:
+#   - 500 protons at density 1e18 cm^-3 (1e-6 A^-3)
+#   - Temperature 1 eV (11604.5 K), Maxwellian velocity distribution
+#   - Debye screening length lambda_D = 74.3 A (kappa = 0.01346 A^-1)
+#   - Coupling parameter Gamma ~ 0.23 (weakly coupled)
+#
+# At equilibrium all velocity slices of g(r|v) should collapse
+# to the standard g(r).  Deviations would indicate velocity-dependent
+# screening, which requires non-equilibrium or dynamic potentials.
+
+units           metal
+atom_style      charge
+boundary        p p p
+
+# Box side L = (N/n)^(1/3) = (500 / 1e-6)^(1/3) ~ 793.7 A
+region          box block 0 793.7 0 793.7 0 793.7
+create_box      1 box
+create_atoms    1 random 500 48279 box
+
+mass            1 1.008
+set             type 1 charge 1.0
+
+# Debye-screened Coulomb: kappa = 1/lambda_D = 0.01346 A^-1
+# Cutoff at 3*lambda_D ~ 223 A where exp(-3) ~ 0.05
+pair_style      coul/debye 0.01346 223.0
+pair_coeff      * *
+
+neighbor        30.0 bin
+neigh_modify    delay 0 every 1 check yes
+
+# Ghost atom velocities required for compute rdf/velocity
+comm_modify     vel yes
+
+# Initial Maxwellian velocities at 1 eV = 11604.5 K
+velocity        all create 11604.5 91872 rot yes mom yes dist gaussian
+
+timestep        0.01
+
+# --- Equilibration: NVT at 1 eV ---
+
+fix             nvt_eq all nvt temp 11604.5 11604.5 1.0
+thermo_style    custom step temp pe ke etotal press
+thermo          500
+run             5000
+
+unfix           nvt_eq
+
+# --- Production: NVE with rdf/velocity sampling ---
+
+reset_timestep  0
+fix             nve_prod all nve
+
+# Velocity-dependent RDF: 50 radial bins, 14 speed bins
+# vmax = 329 A/ps (99th percentile of Maxwell speed distribution)
+# nbin_v from heuristic: round(1.82 * N^(1/3)) = 14
+compute         rdfv all rdf/velocity 50 14 329.0
+fix             rdfv_out all ave/time 100 10 1000 c_rdfv[*] file proton_rdfv.dat mode vector
+
+# Standard RDF for comparison
+compute         rdf_std all rdf 50
+fix             rdf_out all ave/time 100 10 1000 c_rdf_std[*] file proton_rdf.dat mode vector
+
+thermo          1000
+run             10000

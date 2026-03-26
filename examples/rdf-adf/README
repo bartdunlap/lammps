@@ -1,0 +1,48 @@
+This directory contains examples for computing radial distribution functions
+(RDFs), angle distribution functions (ADFs), and velocity-dependent RDFs using
+LAMMPS.  The rdf/velocity examples require the EXTRA-COMPUTE package.
+
+-------------
+
+in.spce = g(r) and ADF for SPC/E water using pair_style lj/cut/coul/long
+          with PPPM.  Outputs the O-O, O-H, H-H pair RDFs and the H-O-H,
+          O-H-O angle distributions.  Reference output files spce-rdf.dat.ref
+          and spce-adf.dat.ref are provided for comparison.
+
+in.spce.hbond = hydrogen bond analysis for SPC/E water.  Uses compute hbond/
+          molecule to identify donors and acceptors and compute histograms of
+          hydrogen bond distances, angles, and energies.  Reference output
+          files hbond_histo_*.dat.ref are provided.
+
+in.rdf_velocity = demonstration of compute rdf/velocity with a Lennard-Jones
+          fluid containing two atom types.  Shows the velocity-dependent RDF
+          for all types and for selected type pairs, alongside a standard
+          compute rdf for comparison.  At thermal equilibrium all velocity
+          slices of g(r|v) should collapse to the standard g(r).
+
+in.proton_plasma_rdfv = one-component proton plasma at 1 eV temperature and
+          density 1e18 cm^-3, using Debye-screened Coulomb interactions
+          (pair_style coul/debye).  Demonstrates compute rdf/velocity in a
+          physically motivated plasma setting:
+
+            - 500 protons in a cubic box of side ~794 Angstroms
+            - Debye length lambda_D = 74.3 Angstroms (kappa = 0.01346 A^-1)
+            - Coupling parameter Gamma ~ 0.23 (weakly coupled OCP)
+            - 50 radial bins, 14 speed bins (heuristic: 1.82*N^(1/3))
+            - vmax = 329 A/ps (99th percentile of Maxwell speed distribution)
+            - 5000-step NVT equilibration, then 10000-step NVE production
+
+          Outputs proton_rdfv.dat (velocity-dependent RDF) and proton_rdf.dat
+          (standard RDF for comparison).  The companion script plot_rdfv.py
+          reads these files and produces three diagnostic plots:
+
+            1. 2D heatmap of g(r|v) (radial distance vs. speed)
+            2. g(r) for selected velocity slices overlaid with standard g(r)
+            3. Coordination number as a function of speed
+
+          Usage:
+            lmp -in in.proton_plasma_rdfv
+            python3 plot_rdfv.py [--rdfv proton_rdfv.dat] [--rdf proton_rdf.dat]
+
+          Requires: EXTRA-COMPUTE package (for compute rdf/velocity)
+                    Python with numpy and matplotlib (for plot_rdfv.py)
