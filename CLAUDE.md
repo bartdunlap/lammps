@@ -32,6 +32,18 @@ cd src && make serial   # or: make mpi
 
 Executable: `build/lmp` (CMake) or `src/lmp_serial` / `src/lmp_mpi` (Make).
 
+
+## macOS Build Notes                                                        
+                             
+The Mesa SDK (`/Applications/mesasdk/bin/g++`) may be on PATH and causes header
+conflicts with the macOS SDK. Always specify the system compiler explicitly:
+                                          
+```bash                               
+cmake -S cmake -B build \                                                                                               
+  -D CMAKE_CXX_COMPILER=/usr/bin/clang++ \
+  -D CMAKE_C_COMPILER=/usr/bin/clang \                                                                                  
+```
+
 ## Testing
 
 ```bash
@@ -45,6 +57,8 @@ python3 tools/regression-tests/run_tests.py \
   --config-file=tools/regression-tests/config_quick.yaml \
   --examples-top-level=examples
 ```
+
+See CLAUDE.local.md for the virtual environment.
 
 ## Style Checks (run before committing)
 
